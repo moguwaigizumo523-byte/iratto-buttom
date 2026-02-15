@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>スマホ対応イライラボタン</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<style>
+  body {
+    text-align: center;
+    margin-top: 10vh;
+    font-family: sans-serif;
+    background: linear-gradient(135deg, #2c3e50, #000000);
+    color: white;
+    -webkit-touch-callout: none; /* 長押しメニュー無効 */
+    -webkit-user-select: none; 
+    -ms-user-select: none;
+    user-select: none;
+    touch-action: manipulation; /* 連打で拡大縮小しない */
+  }
+
+  h1 {
+    font-size: 6vw;
+  }
+
+  button {
+    font-size: 20px;      /* iOSで自動拡大防止 */
+    min-width: 120px;      /* タップ領域確保 */
+    min-height: 50px;      /* タップ領域確保 */
+    padding: 15px 30px;
+    border: none;
+    border-radius: 15px;
+    cursor: pointer;
+    background: #ff0000;
+    color: white;
+    transition: 0.1s;
+    max-width: 90%;
+    display: block;
+    margin: 20px auto;
+    touch-action: manipulation; /* 連打で拡大縮小しない */
+  }
+
+  button:active {
+    transform: scale(0.9);
+    background: #990000;
+  }
+
+  .shake {
+    animation: shake 0.3s;
+  }
+
+  @keyframes shake {
+    0% { transform: translate(0, 0); }
+    25% { transform: translate(-5px, 5px); }
+    50% { transform: translate(5px, -5px); }
+    75% { transform: translate(-5px, -5px); }
+    100% { transform: translate(0, 0); }
+  }
+</style>
+</head>
+<body>
+
+<h1>😡 イライラボタン 😡</h1>
+<button id="irairaBtn">ムカッ💢</button>
+
+<script>
+const btn = document.getElementById("irairaBtn");
+
+function playIrritationSound() {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const oscillator = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  oscillator.type = "sawtooth"; 
+  oscillator.frequency.setValueAtTime(200, ctx.currentTime);
+  oscillator.frequency.exponentialRampToValueAtTime(40, ctx.currentTime + 0.4);
+
+  oscillator.connect(gain);
+  gain.connect(ctx.destination);
+
+  gain.gain.setValueAtTime(1, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+
+  oscillator.start();
+  oscillator.stop(ctx.currentTime + 0.4);
+}
+
+function irairaHandler(e) {
+  e.preventDefault(); // 連打で拡大やタップ重複防止
+
+  // ボタンを揺らす
+  btn.classList.add("shake");
+  setTimeout(() => btn.classList.remove("shake"), 300);
+
+  // 音を鳴らす
+  playIrritationSound();
+}
+
+// PC・スマホ両方に対応
+btn.addEventListener("click", irairaHandler);
+btn.addEventListener("touchstart", irairaHandler);
+</script>
+
+</body>
+</html>
